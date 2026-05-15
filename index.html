@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kehadiran 6 Al-Khawarizmi</title>
+    <style>
+        :root { --primary: #2c3e50; --success: #27ae60; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        select, input, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        
+        /* Gaya Butang Status */
+        .btn-status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .st-btn { padding: 12px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: #fff; font-weight: bold; font-size: 15px; }
+        .active { background: var(--success); color: white; border-color: var(--success); }
+        
+        #boxSebab { display: none; margin-top: 15px; }
+        .send-btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; margin-top: 25px; cursor: pointer; font-weight: bold; }
+
+        /* Notification Pop-up */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; }
+        .notif-box { background: white; padding: 30px; border-radius: 15px; text-align: center; width: 80%; max-width: 300px; }
+        .icon-check { font-size: 50px; color: var(--success); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>6 Al-Khawarizmi</h2>
+    
+    <label>Pilih Nama:</label>
+    <select id="nama">
+        <option value="">NAMA MURID</option>
+        <option value="FAYYADH">FAYYADH</option>
+        <option value="LABIB">LABIB</option>
+        <option value="ZANDRA">ZANDRA</option>
+        <option value="AMMAR DARIYS">AMMAR DARIYS</option>
+        <option value="BILQIS">BILQIS</option>
+        <option value="DANIYAL">DANIYAL</option>
+        <option value="HUSNA">HUSNA</option>
+        <option value="HANA">HANA</option>
+        <option value="IKLIL">IKLIL</option>
+        <option value="MUADZIM">MUADZIM</option>
+        <option value="ADAM">ADAM</option>
+        <option value="ADEEB">ADEEB</option>
+        <option value="AMMAR RIZQI">AMMAR RIZQI</option>
+        <option value="DHANI">DHANI</option>
+        <option value="EMIR">EMIR</option>
+        <option value="FIRASH">FIRASH</option>
+        <option value="KASYAFF">KASYAFF</option>
+        <option value="KHALISH">KHALISH</option>
+        <option value="NAIM">NAIM</option>
+        <option value="WAFI">WAFI</option>
+        <option value="RAYYAN">RAYYAN</option>
+        <option value="RAZIIN">RAZIIN</option>
+        <option value="NAWAL">NAWAL</option>
+        <option value="NIK">NIK</option>
+        <option value="NUHA">NUHA</option>
+        <option value="AINA">AINA</option>
+        <option value="KEISHA">KEISHA</option>
+        <option value="AMMARA">AMMARA</option>
+        <option value="DAMIA">DAMIA</option>
+        <option value="NURINDAH">NURINDAH</option>
+        <option value="PUTERI">PUTERI</option>
+        <option value="SITI">SITI</option>
+        <option value="UMMU">UMMU</option>
+        <option value="ZHULFAN">ZHULFAN</option>
+        <option value="UMAR">UMAR</option>
+        </select>
+
+    <label>Tarikh:</label>
+    <input type="date" id="tarikh">
+
+    <label>Status:</label>
+    <div class="btn-status">
+        <button class="st-btn" onclick="pilih(this, 'Hadir')">Hadir</button>
+        <button class="st-btn" onclick="pilih(this, 'Tidak Hadir')">Tidak Hadir</button>
+    </div>
+
+    <div id="boxSebab">
+        <label>Sebab Tidak Hadir:</label>
+        <textarea id="sebab" placeholder="Contoh: Sakit perut / Urusan keluarga"></textarea>
+    </div>
+
+    <button class="send-btn" onclick="hantar()">HANTAR KEHADIRAN</button>
+</div>
+
+<div id="overlay">
+    <div class="notif-box">
+        <div class="icon-check">✅</div>
+        <h3 style="margin:0;">Dihantar!</h3>
+        <p>Data berjaya direkodkan.</p>
+        <button onclick="tutupNotif()" style="margin-top:10px; padding:10px 20px; border:none; background:#eee; border-radius:5px; cursor:pointer;">OK</button>
+    </div>
+</div>
+
+<script>
+    let statusPilihan = "";
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwj_FLuSbT5Gd1YK-0NCVxOCR7oeTiyJ7rXA_9OGYWi0BZxjlHl43vp5zT09P5aNLDpPQ/exec"; // GANTI URL INI
+
+    document.getElementById('tarikh').valueAsDate = new Date();
+
+    function pilih(btn, val) {
+        statusPilihan = val;
+        document.querySelectorAll('.st-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const box = document.getElementById('boxSebab');
+        // JIKA PILIH 'Tidak Hadir', MUNCULKAN KOTAK SEBAB
+        if (val === 'Tidak Hadir') {
+            box.style.display = "block";
+        } else {
+            box.style.display = "none";
+            document.getElementById('sebab').value = "";
+        }
+    }
+
+    function hantar() {
+        const nama = document.getElementById('nama').value;
+        const tarikh = document.getElementById('tarikh').value;
+        const sebab = document.getElementById('sebab').value;
+
+        if (!nama || !statusPilihan) {
+            alert("Sila lengkapkan pilihan anda!");
+            return;
+        }
+
+        document.querySelector('.send-btn').innerText = "Menghantar...";
+
+        fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({ "nama": nama, "tanggal": tarikh, "status": statusPilihan, "sebab": sebab })
+        })
+        .then(() => {
+            document.getElementById('overlay').style.display = "flex";
+        })
+        .catch(() => alert("Ralat! Cuba lagi."));
+    }
+
+    function tutupNotif() {
+        location.reload();
+    }
+</script>
+</body>
+</html>
